@@ -230,7 +230,11 @@ const STATE_BG = { yes:'rgba(46,204,113,.15)', queue:'rgba(230,126,34,.15)',
                    low:'rgba(241,196,15,.15)', no:'rgba(231,76,60,.18)' };
 const GRAY = '#8b92a0';
 
-function colorOf(s) { return STATE_COLOR[s?.avail_state] || GRAY; }
+function colorOf(s) {
+  if (s?.avail_state) return STATE_COLOR[s.avail_state];
+  if (s?.price != null) return '#4f9cff';
+  return GRAY;
+}
 
 function initMap() {
   if (typeof L === 'undefined') { document.getElementById('map').style.display = 'none'; return; }
@@ -279,6 +283,7 @@ function statusBadge(s) {
   if (s.avail_state) {
     return `<span class="sbadge" style="background:${STATE_BG[s.avail_state]};color:${STATE_COLOR[s.avail_state]}">${STATE_LABEL[s.avail_state]}${s.avail_confirmations>1?' · '+s.avail_confirmations:''}</span>`;
   }
+  if (s.price != null) return `<span class="sbadge" style="background:rgba(79,156,255,.15);color:#4f9cff">цена есть</span>`;
   return `<span class="sbadge" style="background:rgba(139,146,160,.15);color:var(--gray)">нет данных</span>`;
 }
 

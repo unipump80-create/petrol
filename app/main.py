@@ -113,6 +113,12 @@ def _ensure_data() -> None:
             log.info("Стартовое обогащение card-oil: %s", st)
         except Exception:
             log.exception("Стартовое обогащение card-oil не удалось (наличие из russiabase)")
+        try:
+            from app.services.gdebenz_loader import load_gdebenz
+            gd = load_gdebenz(db)
+            log.info("Стартовое наличие gdebenz: %s", gd)
+        except Exception:
+            log.exception("Стартовое наличие gdebenz не удалось")
     except Exception:
         log.exception("Стартовая загрузка не удалась — пустая БД")
     finally:
