@@ -224,6 +224,7 @@ const GRAY = '#8b92a0';
 function colorOf(s) { return STATE_COLOR[s?.avail_state] || GRAY; }
 
 function initMap() {
+  if (typeof L === 'undefined') { document.getElementById('map').style.display = 'none'; return; }
   map = L.map('map', { zoomControl:true, attributionControl:false }).setView(IVANOVO, 12);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 }).addTo(map);
   if (navigator.geolocation) {
@@ -267,7 +268,7 @@ function statusBadge(s) {
 }
 
 function render() {
-  Object.values(markers).forEach(m => map.removeLayer(m));
+  if (map) { Object.values(markers).forEach(m => map.removeLayer(m)); }
   markers = {};
   const list = document.getElementById('list');
   const visible = onlyYes ? stations.filter(s => s.avail_state === 'yes') : stations;
@@ -290,7 +291,7 @@ function render() {
     </div>`;
   }).join('');
 
-  visible.forEach(s => {
+  if (map) visible.forEach(s => {
     if (s.lat == null || s.lon == null) return;
     const c = colorOf(s);
     const icon = L.divIcon({ className:'', iconSize:[18,18],
@@ -306,7 +307,7 @@ function render() {
     const id = +row.dataset.id;
     row.onclick = () => {
       const s = stations.find(x => x.id === id);
-      if (s && s.lat) { map.setView([s.lat, s.lon], 15); markers[id]?.openPopup(); }
+      if (s && s.lat && map) { map.setView([s.lat, s.lon], 15); markers[id]?.openPopup(); }
       openDrawer(id);
     };
   });
@@ -451,6 +452,11 @@ async function loadVersion() {
     console.error('Init failed:', e);
     document.getElementById('list').innerHTML =
       '<div class="empty">⚠ Не удалось загрузить данные. Обновите страницу.</div>';
+    if ('serviceWorker' in navigator && !sessionStorage.getItem('sw_reset')) {
+      sessionStorage.setItem('sw_reset', '1');
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) { await reg.unregister(); location.reload(); }
+    }
   }
 })();
 
