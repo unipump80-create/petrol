@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ГдеБЕНЗ">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>
 <style>
   :root {
@@ -201,7 +202,8 @@
   <button class="x" id="updateDismiss">✕</button>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script>if(!window.L){document.write('<scr'+'ipt src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"><\/scr'+'ipt>')}</script>
 <script>
 const API = (window.PETROL_API || '').replace(/\/$/, '');
 const API_KEY = window.PETROL_API_KEY || '';
@@ -444,10 +446,14 @@ async function loadVersion() {
 }
 
 (async function(){
-  initMap();
-  try { await loadVersion(); await loadFuels(); await loadStations(); }
-  catch(_) { document.getElementById('list').innerHTML =
-    '<div class="empty">⚠ Не удалось загрузить данные. Обновите страницу.</div>'; }
+  try {
+    initMap();
+    await loadVersion(); await loadFuels(); await loadStations();
+  } catch(e) {
+    console.error('Init failed:', e);
+    document.getElementById('list').innerHTML =
+      '<div class="empty">⚠ Не удалось загрузить данные. Обновите страницу.</div>';
+  }
 })();
 
 // ===== PWA-обновление =====
