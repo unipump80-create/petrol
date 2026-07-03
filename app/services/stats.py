@@ -1,18 +1,20 @@
 """Статистика и мониторинг обновлений."""
 import logging
-from datetime import datetime, timedelta
+from datetime import timedelta
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from app.models import Station, Price
+from app.utils import utcnow
 
 logger = logging.getLogger(__name__)
 
 
 def get_update_stats(db: Session) -> dict:
     """Статистика по времени обновления цен."""
-    one_hour_ago = datetime.utcnow() - timedelta(hours=1)
-    six_hours_ago = datetime.utcnow() - timedelta(hours=6)
-    one_day_ago = datetime.utcnow() - timedelta(days=1)
+    now = utcnow()
+    one_hour_ago = now - timedelta(hours=1)
+    six_hours_ago = now - timedelta(hours=6)
+    one_day_ago = now - timedelta(days=1)
 
     fresh = db.query(func.count(Price.id)).filter(
         Price.observed_at >= one_hour_ago

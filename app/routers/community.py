@@ -1,14 +1,6 @@
-"""Комьюнити-фичи в стиле ГдеБЕНЗ: комментарии водителей и веб-чат-бот.
-
-- /comments  — список и добавление комментариев под АЗС.
-- /chat      — простой rule-based бот: «где есть 95 рядом», «где нет ДТ»,
-               «очереди», «сколько стоит 95» → ближайшие/подходящие АЗС.
-"""
+"""Комьюнити-фичи: комментарии, отметки статуса, чат-бот."""
 import logging
 import re
-import time
-from collections import deque
-from math import radians, sin, cos, asin, sqrt
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
@@ -17,28 +9,13 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Station, StationAvail, Comment, Price
 from app.services.fuel_codes import FUEL_TYPES
+from app.security import rate_limit, require_api_key
+from app.utils import dist_km
 
 router = APIRouter(prefix="/community", tags=["community"])
 logger = logging.getLogger(__name__)
 
 IVANOVO = (57.0, 40.97)
-
-# Простой in-memory rate-limit по IP для мутирующих UGC-ручек (анти-спам).
-_RL_MAX = 15          # запросов
-_RL_WINDOW = 60.0     # за окно, сек
-_rl_hits: dict[str, deque] = {}
-
-
-def rate_limit(request: Request) -> None:
-    ip = request.client.host if request.client else "?"
-    now = time.monotonic()
-    dq = _rl_hits.setdefault(ip, deque())
-    while dq and now - dq[0] > _RL_WINDOW:
-        dq.popleft()
-    if len(dq) >= _RL_MAX:
-        raise HTTPException(status_code=429, detail="Слишком часто. Подождите минуту.",
-                            headers={"Retry-After": "60"})
-    dq.append(now)
 
 STATE_LABEL = {
     "yes": "🟢 есть",
@@ -48,12 +25,6 @@ STATE_LABEL = {
 }
 
 
-def _dist_km(a_lat, a_lon, b_lat, b_lon) -> float:
-    r = 6371.0
-    dlat = radians(b_lat - a_lat)
-    dlon = radians(b_lon - a_lon)
-    h = sin(dlat / 2) ** 2 + cos(radians(a_lat)) * cos(radians(b_lat)) * sin(dlon / 2) ** 2
-    return 2 * r * asin(sqrt(h))
 
 
 # ---------- Комментарии ----------
@@ -98,6 +69,7 @@ def list_comments(
 
 @router.post("/comments", response_model=CommentOut)
 def add_comment(body: CommentIn, db: Session = Depends(get_db),
+                _auth: None = Depends(require_api_key),
                 _rl: None = Depends(rate_limit)):
     """Добавить комментарий водителя под АЗС."""
     text = (body.text or "").strip()
@@ -130,6 +102,7 @@ class MarkIn(BaseModel):
 
 @router.post("/mark")
 def mark_state(body: MarkIn, db: Session = Depends(get_db),
+               _auth: None = Depends(require_api_key),
                _rl: None = Depends(rate_limit)):
     """Отметить статус АЗС (как у ГдеБЕНЗ): есть/очередь/мало/нет.
 
@@ -235,7 +208,7 @@ def _answer_avail(db, stations, fuel, fuel_name, origin, state):
         a = avail.get(s.id)
         if a is None or a.state != state:
             continue
-        rows.append((s, a, _dist_km(origin[0], origin[1], s.lat, s.lon)))
+        rows.append((s, a, dist_km(origin[0], origin[1], s.lat, s.lon)))
     rows.sort(key=lambda x: x[2])
     top = rows[:8]
 
@@ -270,7 +243,7 @@ def _answer_prices(db, stations, fuel, fuel_name, origin):
         for p in db.query(Price).filter(
             Price.fuel_type == fuel, Price.station_id.in_(ids)).all()
     }
-    rows = [(s, prices[s.id], _dist_km(origin[0], origin[1], s.lat, s.lon))
+    rows = [(s, prices[s.id], dist_km(origin[0], origin[1], s.lat, s.lon))
             for s in stations if s.id in prices]
     if not rows:
         return {"answer": f"Нет цен по {fuel_name}.", "stations": []}

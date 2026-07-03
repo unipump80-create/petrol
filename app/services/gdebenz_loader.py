@@ -21,7 +21,8 @@ import httpx
 from sqlalchemy.orm import Session
 
 from app.models import Station, FuelReport, StationAvail, Comment
-from app.services.cardoil_loader import _dist_m, MATCH_RADIUS_M
+from app.utils import dist_m as _dist_m
+from app.services.cardoil_loader import MATCH_RADIUS_M
 
 logger = logging.getLogger(__name__)
 

@@ -113,10 +113,11 @@ def get_stats(db: Session = Depends(get_db)):
 @router.get("/history/{station_id}/{fuel_type}")
 def price_history(station_id: int, fuel_type: str, days: int = 30, db: Session = Depends(get_db)):
     """История цен на топливо за период."""
-    from datetime import datetime, timedelta
+    from datetime import timedelta
     from app.models_history import PriceHistory
-    
-    since = datetime.utcnow() - timedelta(days=days)
+    from app.utils import utcnow
+
+    since = utcnow() - timedelta(days=days)
     
     history = db.query(PriceHistory).filter(
         PriceHistory.station_id == station_id,

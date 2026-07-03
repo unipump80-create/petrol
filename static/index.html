@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ГдеБЕНЗ">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>
 <style>
   :root {
     --bg:#0f1115; --panel:#1a1d24; --panel2:#21252e; --border:#2c313c;
@@ -201,12 +201,19 @@
   <button class="x" id="updateDismiss">✕</button>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script>
 const API = (window.PETROL_API || '').replace(/\/$/, '');
+const API_KEY = window.PETROL_API_KEY || '';
 const IVANOVO = [57.0, 40.97];
 let map, markers = {}, stations = [], curFuel = '', onlyYes = false;
 let userPos = null, swRegistration = null;
+
+function postHeaders() {
+  const h = {'Content-Type':'application/json'};
+  if (API_KEY) h['X-API-Key'] = API_KEY;
+  return h;
+}
 
 const STATE_COLOR = { yes:'#2ecc71', queue:'#e67e22', low:'#f1c40f', no:'#e74c3c' };
 const STATE_LABEL = { yes:'🟢 есть', queue:'🟠 очередь', low:'🟡 мало', no:'🔴 нет' };
@@ -350,7 +357,7 @@ async function openDrawer(id) {
   body.querySelectorAll('.markbtn').forEach(b => b.onclick = async () => {
     b.disabled = true;
     try {
-      await fetch(`${API}/community/mark`, { method:'POST', headers:{'Content-Type':'application/json'},
+      await fetch(`${API}/community/mark`, { method:'POST', headers:postHeaders(),
         body: JSON.stringify({ station_id:id, state:b.dataset.mark }) });
       s.avail_state = b.dataset.mark;
       s.avail_confirmations = (s.avail_confirmations||0) + 1;
@@ -367,7 +374,7 @@ async function openDrawer(id) {
     const btn = document.getElementById('cSend');
     btn.disabled = true; btn.textContent = 'Отправляю…';
     try {
-      await fetch(`${API}/community/comments`, { method:'POST', headers:{'Content-Type':'application/json'},
+      await fetch(`${API}/community/comments`, { method:'POST', headers:postHeaders(),
         body: JSON.stringify({ station_id:id, text, author }) });
       s.comment_count = (s.comment_count||0) + 1;
       openDrawer(id);  // перерисовать
@@ -396,7 +403,7 @@ async function ask(q) {
     const payload = { message:q };
     if (userPos) { payload.lat = userPos[0]; payload.lon = userPos[1]; }
     const d = await (await fetch(`${API}/community/chat`, { method:'POST',
-      headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) })).json();
+      headers:postHeaders(), body:JSON.stringify(payload) })).json();
     typing.remove();
     const sts = (d.stations || []).slice(0,6).map(st => {
       const label = st.state_label || (st.price != null ? st.price.toFixed(2)+' ₽' : '');

@@ -1,8 +1,9 @@
 """Кэширование результатов запросов."""
-import json
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any, Optional
 import logging
+
+from app.utils import utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -14,23 +15,16 @@ class Cache:
         self.expiry = {}
 
     def set(self, key: str, value: Any, ttl_seconds: int = 300):
-        """Сохранить в кэш с TTL."""
         self.data[key] = value
-        self.expiry[key] = datetime.utcnow() + timedelta(seconds=ttl_seconds)
-        logger.debug(f"cache: set {key} (ttl={ttl_seconds}s)")
+        self.expiry[key] = utcnow() + timedelta(seconds=ttl_seconds)
 
     def get(self, key: str) -> Optional[Any]:
-        """Получить из кэша если ещё валиден."""
         if key not in self.data:
             return None
-
-        if datetime.utcnow() > self.expiry.get(key, datetime.utcnow()):
+        if utcnow() > self.expiry.get(key, utcnow()):
             del self.data[key]
             del self.expiry[key]
-            logger.debug(f"cache: expired {key}")
             return None
-
-        logger.debug(f"cache: hit {key}")
         return self.data[key]
 
     def invalidate(self, key: str):

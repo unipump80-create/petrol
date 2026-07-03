@@ -17,7 +17,8 @@ import httpx
 from sqlalchemy.orm import Session
 from app.models import Station
 from app.services.brands import normalize_brand
-from app.services.cardoil_loader import _dist_m, IVANOVO_BBOX, MATCH_RADIUS_M
+from app.utils import dist_m as _dist_m
+from app.services.cardoil_loader import IVANOVO_BBOX, MATCH_RADIUS_M
 
 logger = logging.getLogger(__name__)
 

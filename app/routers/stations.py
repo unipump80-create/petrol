@@ -12,6 +12,7 @@ from app.services.cardoil_loader import enrich_availability
 from app.services.cache import cache_clear
 from app.config import settings
 from app.utils import utcnow
+from app.security import require_api_key, rate_limit
 
 router = APIRouter(prefix="/stations", tags=["stations"])
 logger = logging.getLogger(__name__)
@@ -42,7 +43,9 @@ def _recent_reports(db: Session, fuel: str) -> dict[int, dict]:
 
 
 @router.post("/{station_id}/report")
-def report_fuel(station_id: int, body: ReportIn, db: Session = Depends(get_db)):
+def report_fuel(station_id: int, body: ReportIn, db: Session = Depends(get_db),
+                _auth: None = Depends(require_api_key),
+                _rl: None = Depends(rate_limit)):
     """Краудсорс-репорт о наличии топлива (есть/кончился/не продаётся)."""
     if body.fuel_type not in FUEL_TYPES:
         raise HTTPException(status_code=400, detail="Неизвестный вид топлива")
@@ -58,13 +61,12 @@ def report_fuel(station_id: int, body: ReportIn, db: Session = Depends(get_db)):
     return {"ok": True, "station_id": station_id, "fuel_type": body.fuel_type,
             "report": rep}
 
-# Троттлинг refresh: не парсить источник чаще, чем раз в N секунд (на весь сервер).
-# Защита от злоупотребления — иначе любой может дёргать парсер в цикле.
-_last_refresh: datetime | None = None
+_last_refresh = None
 
 
 @router.post("/refresh")
-def refresh(db: Session = Depends(get_db)):
+def refresh(db: Session = Depends(get_db),
+            _auth: None = Depends(require_api_key)):
     """Ручное обновление данных из источника (с троттлингом)."""
     global _last_refresh
     now = utcnow()

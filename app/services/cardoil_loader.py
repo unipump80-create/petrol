@@ -29,10 +29,8 @@ HEADERS = {
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 }
 
-import math
+from app.utils import dist_m as _dist_m
 
-# Имя колонки в FilterAZS.json -> наш код топлива (см. app/services/fuel_codes).
-# Несколько колонок могут мапиться в один код (Gaz/Metan -> gas).
 FUEL_COLUMNS = {
     "DT": "diesel",
     "DTP": "dieselplus",
@@ -46,15 +44,7 @@ FUEL_COLUMNS = {
     "Metan": "gas",
 }
 
-# Радиус уверенного сопоставления russiabase<->card-oil (метры)
 MATCH_RADIUS_M = 150
-
-
-def _dist_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Грубое расстояние в метрах (плоская аппроксимация, хватает для <1 км)."""
-    dlat = (lat1 - lat2) * 111_000
-    dlon = (lon1 - lon2) * 111_000 * math.cos(math.radians(lat1))
-    return math.hypot(dlat, dlon)
 
 
 def fetch_cardoil_points(bbox: tuple[float, float, float, float] = IVANOVO_BBOX) -> list[dict]:

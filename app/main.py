@@ -124,11 +124,21 @@ app = FastAPI(title="Petrol", version=APP_VERSION, debug=settings.debug, lifespa
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
-    # credentials не используем (нет кук/сессий) — и с wildcard это невалидно
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type", "X-API-Key"],
 )
+
+from app.security import CSP_POLICY
+
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers["Content-Security-Policy"] = CSP_POLICY
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 app.include_router(stations.router)
 app.include_router(prices.router)
@@ -140,7 +150,17 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    from app.database import SessionLocal
+    from app.models import Station
+    db = SessionLocal()
+    try:
+        count = db.query(Station).count()
+        status = "ok" if count > 0 else "empty"
+        return {"status": status, "stations": count}
+    except Exception as e:
+        return {"status": "error", "detail": str(e)}
+    finally:
+        db.close()
 
 
 @app.get("/version")

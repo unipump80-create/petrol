@@ -73,7 +73,7 @@ def enrich_opening_hours(db: Session, max_dist_m: float = 150) -> dict:
     Часы работы привязаны к месту, поэтому матч по координатам (без бренда).
     Не трогает станции без OSM-соответствия с opening_hours.
     """
-    from app.services.cardoil_loader import _dist_m
+    from app.utils import dist_m as _dist_m
 
     elements = fetch_osm_stations()
     osm = []

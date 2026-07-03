@@ -3,7 +3,9 @@ import app.routers.stations as stations_router
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok"}
+    d = client.get("/health").json()
+    assert d["status"] in ("ok", "empty")
+    assert "stations" in d
 
 
 def test_version(client):
