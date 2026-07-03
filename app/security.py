@@ -14,7 +14,7 @@ CSP_POLICY = "; ".join([
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https://*.tile.openstreetmap.org",
+    "img-src 'self' data: https://*.tile.openstreetmap.org https://tile.openstreetmap.de",
     "connect-src 'self'",
     "font-src 'self'",
     "frame-ancestors 'none'",

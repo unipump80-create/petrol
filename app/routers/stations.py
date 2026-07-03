@@ -79,8 +79,8 @@ def refresh(db: Session = Depends(get_db),
                 detail=f"Слишком часто. Повторите через {retry} с.",
                 headers={"Retry-After": str(retry)},
             )
-    _last_refresh = now
     ns, npr = load_ivanovo(db)
+    _last_refresh = now
     enrich = {}
     try:
         enrich = enrich_availability(db)
