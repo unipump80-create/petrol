@@ -5,8 +5,8 @@ const CACHE = 'petrol-' + VERSION;
 const SHELL = [
   '/',
   '/static/icons/icon-192.png',
-  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css',
-  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js',
+  '/static/vendor/leaflet.css',
+  '/static/vendor/leaflet.js',
 ];
 
 self.addEventListener('install', e => {

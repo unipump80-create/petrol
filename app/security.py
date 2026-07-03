@@ -12,9 +12,9 @@ from app.config import settings
 
 CSP_POLICY = "; ".join([
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com",
-    "style-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com",
-    "img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://cdnjs.cloudflare.com",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https://*.tile.openstreetmap.org",
     "connect-src 'self'",
     "font-src 'self'",
     "frame-ancestors 'none'",
