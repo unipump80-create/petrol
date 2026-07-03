@@ -155,8 +155,13 @@ def list_stations(
                 price = match.price
                 observed = match.observed_at
         elif st.prices:
-            dates = [p.observed_at for p in st.prices if p.observed_at]
-            observed = max(dates) if dates else None
+            cheapest = min((p for p in st.prices if p.price is not None), key=lambda p: p.price, default=None)
+            if cheapest:
+                price = cheapest.price
+                observed = cheapest.observed_at
+            else:
+                dates = [p.observed_at for p in st.prices if p.observed_at]
+                observed = max(dates) if dates else None
         days_old, fresh = freshness_of(observed)
         rep = reports.get(st.id)
         # свежий репорт «кончился»/«не продаётся» переопределяет каталог

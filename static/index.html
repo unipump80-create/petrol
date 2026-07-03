@@ -257,8 +257,10 @@ async function loadFuels() {
     // приоритет основных видов топлива
     const order = ['ai92','ai95','ai98','diesel','gas'];
     fuels.sort((a,b) => order.indexOf(a.fuel_type) - order.indexOf(b.fuel_type));
-    chips.innerHTML = '<button class="chip active" data-fuel="">все</button>' +
-      fuels.map(f => `<button class="chip" data-fuel="${f.fuel_type}">${f.fuel_name}</button>`).join('');
+    const defaultFuel = fuels.find(f => f.fuel_type === 'ai92') ? 'ai92' : '';
+    curFuel = defaultFuel;
+    chips.innerHTML = '<button class="chip' + (!defaultFuel ? ' active' : '') + '" data-fuel="">все</button>' +
+      fuels.map(f => `<button class="chip${f.fuel_type===defaultFuel?' active':''}" data-fuel="${f.fuel_type}">${f.fuel_name}</button>`).join('');
     chips.querySelectorAll('.chip').forEach(c => c.onclick = () => {
       curFuel = c.dataset.fuel;
       chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
