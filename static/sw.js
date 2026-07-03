@@ -13,7 +13,12 @@ self.addEventListener('install', e => {
   // НЕ вызываем skipWaiting автоматически — ждём команды от страницы,
   // чтобы показать пользователю баннер «доступно обновление».
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {}))
+    caches.open(CACHE).then(c =>
+      Promise.allSettled(SHELL.map(url => c.add(url)))
+        .then(results => results.forEach((r, i) => {
+          if (r.status === 'rejected') console.warn('SW cache miss:', SHELL[i]);
+        }))
+    )
   );
 });
 
@@ -37,7 +42,14 @@ self.addEventListener('fetch', e => {
   if (url.pathname.startsWith('/stations') || url.pathname.startsWith('/prices')) {
     e.respondWith(
       fetch(e.request)
-        .then(r => { const c = r.clone(); caches.open(CACHE).then(ch => ch.put(e.request, c)); return r; })
+        .then(r => {
+          const c = r.clone();
+          caches.open(CACHE).then(ch => {
+            ch.put(e.request, c);
+            ch.keys().then(ks => { if (ks.length > 50) ch.delete(ks[0]); });
+          });
+          return r;
+        })
         .catch(() => caches.match(e.request))
     );
     return;

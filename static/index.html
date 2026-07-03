@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ГдеБЕНЗ — где есть бензин · Иваново</title>
+<meta name="description" content="Цены и наличие бензина, дизеля и газа на АЗС Иваново. Карта, фильтры, статус в реальном времени.">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0f1115">
 <meta name="mobile-web-app-capable" content="yes">
@@ -132,6 +133,7 @@
   .spinner { display:inline-block; width:12px; height:12px; border:2px solid currentColor;
     border-top-color:transparent; border-radius:50%; animation:spin .6s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:.6} }
 
   @media (max-width:820px) {
     .main { grid-template-columns:1fr; grid-template-rows:48vh 1fr; }
@@ -141,6 +143,7 @@
 </style>
 </head>
 <body>
+<noscript><p style="color:#fff;text-align:center;padding:2rem">Для работы приложения нужен JavaScript. Включите его в настройках браузера.</p></noscript>
 <header>
   <h1>⛽ ГдеБЕНЗ</h1>
   <span class="sub">где есть топливо · Иваново</span>
@@ -165,7 +168,13 @@
 
 <div class="main">
   <div id="map"></div>
-  <div class="list" id="list"></div>
+  <div class="list" id="list">
+    <div class="skeleton" id="skeleton" style="display:flex;flex-direction:column;gap:8px;padding:8px">
+      <div style="height:60px;border-radius:8px;background:var(--card);animation:pulse 1.2s ease-in-out infinite"></div>
+      <div style="height:60px;border-radius:8px;background:var(--card);animation:pulse 1.2s ease-in-out infinite .2s"></div>
+      <div style="height:60px;border-radius:8px;background:var(--card);animation:pulse 1.2s ease-in-out infinite .4s"></div>
+    </div>
+  </div>
 </div>
 
 <!-- Детальная панель АЗС -->
@@ -227,7 +236,7 @@ function initMap() {
   if (typeof L === 'undefined') { document.getElementById('map').style.display = 'none'; return; }
   map = L.map('map', { zoomControl:true, attributionControl:false }).setView(IVANOVO, 12);
   const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 });
-  tiles.on('tileerror', function() {
+  tiles.once('tileerror', function() {
     tiles.setUrl('https://tile.openstreetmap.de/{z}/{x}/{y}.png');
   });
   tiles.addTo(map);
@@ -275,6 +284,8 @@ function render() {
   if (map) { Object.values(markers).forEach(m => map.removeLayer(m)); }
   markers = {};
   const list = document.getElementById('list');
+  const sk = document.getElementById('skeleton');
+  if (sk) sk.remove();
   const visible = onlyYes ? stations.filter(s => s.avail_state === 'yes') : stations;
   document.getElementById('count').textContent = `${visible.length} из ${stations.length} АЗС`;
 
@@ -286,11 +297,11 @@ function render() {
     const com = s.comment_count ? `💬 ${s.comment_count}` : '';
     return `<div class="row" data-id="${s.id}">
       <div class="top">
-        <span class="name"><span class="dot" style="background:${c}"></span>${s.name||'АЗС'}</span>
+        <span class="name"><span class="dot" style="background:${c}"></span>${esc(s.name||'АЗС')}</span>
         <span class="price">${price}</span>
       </div>
-      <div class="brand">${s.brand||''}</div>
-      <div class="addr">${s.address||''}</div>
+      <div class="brand">${esc(s.brand||'')}</div>
+      <div class="addr">${esc(s.address||'')}</div>
       <div class="meta">${statusBadge(s)} ${com}</div>
     </div>`;
   }).join('');
@@ -302,7 +313,7 @@ function render() {
       html:`<div class="pin" style="background:${c}"></div>` });
     const m = L.marker([s.lat, s.lon], { icon }).addTo(map);
     const price = s.price != null ? `<br>${s.price.toFixed(2)} ₽` : '';
-    m.bindPopup(`<b>${s.name||'АЗС'}</b><br>${s.brand||''}<br>${STATE_LABEL[s.avail_state]||'нет данных'}${price}`);
+    m.bindPopup(`<b>${esc(s.name||'АЗС')}</b><br>${esc(s.brand||'')}<br>${STATE_LABEL[s.avail_state]||'нет данных'}${price}`);
     m.on('click', () => openDrawer(s.id));
     markers[s.id] = m;
   });
@@ -342,9 +353,9 @@ async function openDrawer(id) {
 
   const comHtml = comments.length
     ? comments.map(c => `<div class="comment">
-        <div class="cauth">${c.author || (c.source==='gdebenz'?'водитель (ГдеБЕНЗ)':'аноним')}${c.state?' · '+(STATE_LABEL[c.state]||''):''}</div>
+        <div class="cauth">${esc(c.author || (c.source==='gdebenz'?'водитель (ГдеБЕНЗ)':'аноним'))}${c.state?' · '+(STATE_LABEL[c.state]||''):''}</div>
         <div class="ctext">${esc(c.text)}</div>
-        <div class="ctime">${c.created_at ? c.created_at.slice(0,16).replace('T',' ') : ''}</div>
+        <div class="ctime">${c.created_at ? esc(c.created_at.slice(0,16).replace('T',' ')) : ''}</div>
       </div>`).join('')
     : '<div class="sub" style="color:var(--muted);font-size:13px">Пока нет комментариев</div>';
 
@@ -412,12 +423,12 @@ async function ask(q) {
     typing.remove();
     const sts = (d.stations || []).slice(0,6).map(st => {
       const label = st.state_label || (st.price != null ? st.price.toFixed(2)+' ₽' : '');
-      return `<span class="st" data-id="${st.id}">📍 ${esc(st.name||'АЗС')} — ${label} · ${st.dist_km} км</span>`;
+      return `<span class="st" data-id="${st.id}">📍 ${esc(st.name||'АЗС')} — ${esc(label)} · ${esc(String(st.dist_km))} км</span>`;
     }).join('');
     botSay(d.answer || 'Готово.', sts);
     chatMsgs.querySelectorAll('.st').forEach(el => el.onclick = () => {
       const id = +el.dataset.id; const s = stations.find(x => x.id === id);
-      if (s && s.lat) { map.setView([s.lat, s.lon], 15); }
+      if (s && s.lat && map) { map.setView([s.lat, s.lon], 15); }
       openDrawer(id); chatOpen(false);
     });
   } catch(_) { typing.remove(); botSay('⚠ Не удалось получить ответ.'); }

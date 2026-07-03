@@ -38,7 +38,7 @@ def require_api_key(request: Request) -> None:
     Пустой api_key = dev-режим, пропускаем всех."""
     if not settings.api_key:
         return
-    token = request.headers.get("X-API-Key") or request.query_params.get("key")
+    token = request.headers.get("X-API-Key")
     if token != settings.api_key:
         raise HTTPException(status_code=403, detail="Неверный API-ключ")
 
