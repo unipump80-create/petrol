@@ -99,7 +99,7 @@ def _fetch_curl_cffi(lat: float, lon: float) -> dict | None:
     return None
 
 
-def _fetch_nearby(lat: float, lon: float, attempts: int = 2) -> dict:
+def _fetch_nearby(lat: float, lon: float, attempts: int = 1) -> dict:
     """GET api/nearby. curl_cffi (профили браузера), фоллбэк httpx.
     Время ограничено, чтобы /refresh не зависал при блокировке WAF."""
     last: Exception = RuntimeError("no attempts")

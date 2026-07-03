@@ -474,10 +474,20 @@ async function loadVersion() {
     console.error('Init failed:', e);
     document.getElementById('list').innerHTML =
       '<div class="empty">⚠ Не удалось загрузить данные. Обновите страницу.</div>';
-    if ('serviceWorker' in navigator && !sessionStorage.getItem('sw_reset')) {
-      sessionStorage.setItem('sw_reset', '1');
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (reg) { await reg.unregister(); location.reload(); }
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update();
+          if (reg.waiting) { reg.waiting.postMessage('SKIP_WAITING'); }
+          else { await reg.unregister(); }
+          const resets = parseInt(sessionStorage.getItem('sw_resets')||'0');
+          if (resets < 3) {
+            sessionStorage.setItem('sw_resets', String(resets+1));
+            setTimeout(() => location.reload(), 1000);
+          }
+        }
+      } catch(_) {}
     }
   }
 })();
