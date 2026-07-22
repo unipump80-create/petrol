@@ -285,18 +285,6 @@ function showUpdateBar(worker, reason){
   document.getElementById('updateBtn').onclick = () => { worker.postMessage('SKIP_WAITING'); };
   document.getElementById('updateDismiss').onclick = () => bar.classList.remove('show');
 }
-document.getElementById('appUpdateBtn').onclick = async function(){
-  if (!('serviceWorker' in navigator)) { location.reload(); return; }
-  this.disabled = true; const o = this.textContent; this.innerHTML = '<span class="spinner"></span>';
-  try {
-    const reg = swRegistration || await navigator.serviceWorker.getRegistration();
-    if (!reg) { location.reload(); return; }
-    await reg.update();
-    if (reg.installing) { const i = reg.installing; await new Promise(r => i.addEventListener('statechange', () => { if (i.state==='installed'||i.state==='redundant') r(); })); }
-    if (reg.waiting) { reg.waiting.postMessage('SKIP_WAITING'); setTimeout(() => location.reload(), 3000); }
-    else { this.textContent = '✓'; setTimeout(() => { this.textContent = o; this.disabled = false; }, 2000); }
-  } catch(_) { this.textContent = '⚠'; setTimeout(() => { this.textContent = o; this.disabled = false; }, 2000); }
-};
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
