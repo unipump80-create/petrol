@@ -25,20 +25,7 @@ function colorOf(s) {
 function initMap() {
   if (typeof L === 'undefined') { document.getElementById('map').style.display = 'none'; return; }
   map = L.map('map', { zoomControl:true, attributionControl:false }).setView(IVANOVO, 12);
-  var TILE_URLS = [
-    'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    'https://tile.openstreetmap.de/{z}/{x}/{y}.png'
-  ];
-  var urlIdx = 0;
-  var tiles = L.tileLayer(TILE_URLS[0], { maxZoom:19, subdomains:'abcd' });
-  tiles.on('tileerror', function onErr() {
-    if (++urlIdx < TILE_URLS.length) {
-      tiles.off('tileerror', onErr);
-      tiles.setUrl(TILE_URLS[urlIdx]);
-      tiles.once('tileerror', onErr);
-    }
-  });
+  var tiles = L.tileLayer(API + '/tiles/{z}/{x}/{y}.png', { maxZoom:19 });
   tiles.addTo(map);
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(p => {

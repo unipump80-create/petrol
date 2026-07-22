@@ -192,6 +192,32 @@ def manifest():
                         media_type="application/manifest+json")
 
 
+@app.get("/tiles/{z}/{x}/{y}.png")
+async def tile_proxy(z: int, x: int, y: int):
+    """Прокси тайлов карты — обходит блокировки внешних CDN на клиенте."""
+    import httpx
+    urls = [
+        f"https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
+        f"https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        f"https://tile.openstreetmap.de/{z}/{x}/{y}.png",
+    ]
+    async with httpx.AsyncClient(timeout=8, trust_env=False) as client:
+        for url in urls:
+            try:
+                resp = await client.get(url, headers={
+                    "User-Agent": "petrol-app/0.2 (fuel price monitor; Ivanovo RU)"
+                })
+                if resp.status_code == 200 and len(resp.content) > 100:
+                    return Response(
+                        content=resp.content,
+                        media_type="image/png",
+                        headers={"Cache-Control": "public, max-age=86400"},
+                    )
+            except Exception:
+                continue
+    return Response(status_code=502)
+
+
 @app.get("/sw.js")
 def service_worker():
     # отдаём из корня — иначе scope не покроет всё приложение.
