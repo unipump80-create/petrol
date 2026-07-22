@@ -197,7 +197,7 @@ async def tile_proxy(z: int, x: int, y: int):
     """Прокси тайлов карты — обходит блокировки внешних CDN на клиенте."""
     import httpx
     urls = [
-        f"https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
+        f"https://a.basemaps.cartocdn.com/voyager/{z}/{x}/{y}.png",
         f"https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
         f"https://tile.openstreetmap.de/{z}/{x}/{y}.png",
     ]
