@@ -4,6 +4,7 @@ const VERSION = '__VERSION__';
 const CACHE = 'petrol-' + VERSION;
 const SHELL = [
   '/',
+  '/static/app.js',
   '/static/icons/icon-192.png',
   '/static/vendor/leaflet.css',
   '/static/vendor/leaflet.js',

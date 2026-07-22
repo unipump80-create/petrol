@@ -81,23 +81,32 @@ def refresh(db: Session = Depends(get_db),
             )
     ns, npr = load_ivanovo(db)
     _last_refresh = now
+    errors: list[str] = []
     enrich = {}
     try:
         enrich = enrich_availability(db)
     except Exception:
-        pass  # наличие останется из russiabase
+        logger.exception("refresh: card-oil обогащение не удалось")
+        errors.append("cardoil")
     gdebenz = {}
     try:
         from app.services.gdebenz_loader import load_gdebenz, load_gdebenz_comments
-        gdebenz = load_gdebenz(db)  # наличие из ГдеБЕНЗ (Render может спать → обновляем по кнопке)
+        gdebenz = load_gdebenz(db)
         try:
             gdebenz["comments"] = load_gdebenz_comments(db)
         except Exception:
             logger.exception("gdebenz: комментарии не обновлены")
+            errors.append("gdebenz_comments")
     except Exception:
-        logger.exception("gdebenz: наличие не обновлено")  # не критично, повтор по кнопке
-    cache_clear()  # сбросить кэш сводки — иначе /prices/summary отдаёт старое
-    return {"stations": ns, "prices": npr, "cardoil": enrich, "gdebenz": gdebenz}
+        logger.exception("gdebenz: наличие не обновлено")
+        errors.append("gdebenz")
+    cache_clear()
+    result = {"stations": ns, "prices": npr, "cardoil": enrich, "gdebenz": gdebenz}
+    if errors:
+        result["errors"] = errors
+    if ns == 0 or npr == 0:
+        result["warning"] = "Пустой парсинг — возможна поломка источника"
+    return result
 
 # Пороги свежести данных (дни)
 FRESH_DAYS = 1

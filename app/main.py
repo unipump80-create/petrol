@@ -42,8 +42,18 @@ def _auto_migrate() -> None:
     2. stations: ADD COLUMN для любых колонок модели, которых нет в таблице
        (напр. benzuber_fuels, добавленный позже).
     """
+    import re
     from sqlalchemy import inspect, text
     from app.models import Station, FuelReport
+
+    _COL_NAME_RE = re.compile(r'^[a-zA-Z_][a-zA-Z0-9_]*$')
+
+    def _safe_add_column(conn, table: str, col):
+        if not _COL_NAME_RE.match(col.name):
+            raise ValueError(f"Недопустимое имя колонки: {col.name!r}")
+        sqltype = col.type.compile(engine.dialect)
+        conn.execute(text(
+            f'ALTER TABLE {table} ADD COLUMN "{col.name}" {sqltype}'))
 
     insp = inspect(engine)
     tables = insp.get_table_names()
@@ -56,22 +66,17 @@ def _auto_migrate() -> None:
             insp = inspect(engine)
             tables = insp.get_table_names()
         else:
-            # ADD COLUMN для новых полей модели (напр. source)
             for col in FuelReport.__table__.columns:
                 if col.name not in cols:
-                    sqltype = col.type.compile(engine.dialect)
                     with engine.begin() as conn:
-                        conn.execute(text(
-                            f'ALTER TABLE fuel_reports ADD COLUMN "{col.name}" {sqltype}'))
+                        _safe_add_column(conn, "fuel_reports", col)
 
     if "stations" in tables:
         existing = {c["name"] for c in insp.get_columns("stations")}
         for col in Station.__table__.columns:
             if col.name not in existing:
-                sqltype = col.type.compile(engine.dialect)
                 with engine.begin() as conn:
-                    conn.execute(text(
-                        f'ALTER TABLE stations ADD COLUMN "{col.name}" {sqltype}'))
+                    _safe_add_column(conn, "stations", col)
 
 
 @asynccontextmanager

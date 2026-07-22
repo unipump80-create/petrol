@@ -1,42 +1,39 @@
 """Безопасность: CSP, API-key auth, rate limiting."""
+import logging
 import time
 from collections import deque
 
-from fastapi import Depends, HTTPException, Request
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.responses import Response
+from fastapi import HTTPException, Request
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 # ---------- Content Security Policy ----------
 
 CSP_POLICY = "; ".join([
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https://*.tile.openstreetmap.org https://tile.openstreetmap.de",
+    "img-src 'self' data: https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://tile.openstreetmap.de",
     "connect-src 'self'",
     "font-src 'self'",
     "frame-ancestors 'none'",
 ])
 
 
-class SecurityHeadersMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        response: Response = await call_next(request)
-        response.headers["Content-Security-Policy"] = CSP_POLICY
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["X-Frame-Options"] = "DENY"
-        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        return response
-
-
 # ---------- API-key auth для мутаций ----------
 
+_api_key_warned = False
+
+
 def require_api_key(request: Request) -> None:
-    """Проверяет X-API-Key если API_KEY задан в конфиге.
-    Пустой api_key = dev-режим, пропускаем всех."""
+    """Проверяет X-API-Key. Пустой api_key = dev-режим (с предупреждением)."""
+    global _api_key_warned
     if not settings.api_key:
+        if not _api_key_warned:
+            logger.warning("API_KEY не задан — POST-эндпоинты открыты без защиты!")
+            _api_key_warned = True
         return
     token = request.headers.get("X-API-Key")
     if token != settings.api_key:
@@ -52,9 +49,23 @@ _RL_CLEANUP_EVERY = 500
 _rl_counter = 0
 
 
+def _client_ip(request: Request) -> str:
+    """Реальный IP клиента за reverse proxy (Render/nginx/Cloudflare).
+
+    Порядок: X-Forwarded-For (первый в цепочке) → X-Real-Ip → client.host.
+    """
+    forwarded = request.headers.get("X-Forwarded-For")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    real = request.headers.get("X-Real-Ip")
+    if real:
+        return real.strip()
+    return request.client.host if request.client else "?"
+
+
 def rate_limit(request: Request) -> None:
     global _rl_counter
-    ip = request.client.host if request.client else "?"
+    ip = _client_ip(request)
     now = time.monotonic()
     dq = _rl_hits.setdefault(ip, deque())
     while dq and now - dq[0] > _RL_WINDOW:

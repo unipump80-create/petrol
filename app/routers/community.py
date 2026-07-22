@@ -166,11 +166,11 @@ def _detect_fuel(text: str) -> str | None:
 
 def _detect_state(text: str) -> str:
     """Какое наличие интересует. По умолчанию — 'есть' (yes)."""
-    if re.search(r"\b(нет|кончил|закончил|отсутств|без)\b", text):
+    if re.search(r"(?:нет|кончил|закончил|отсутств|без\s)", text):
         return "no"
-    if re.search(r"\b(очеред|пробк)\b", text):
+    if re.search(r"(?:очеред|пробк)", text):
         return "queue"
-    if re.search(r"\b(мало|лимит|ограничен|остатк)\b", text):
+    if re.search(r"(?:мало|лимит|ограничен|остатк)", text):
         return "low"
     return "yes"
 
