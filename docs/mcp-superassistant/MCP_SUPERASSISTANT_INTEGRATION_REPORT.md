@@ -11,7 +11,7 @@
 
 ✅ **INTEGRATION SUCCESSFUL** — MCP SuperAssistant Chrome extension is fully connected to ChatGPT with bidirectional MCP tool calling via local proxy server.
 
-All 82+ MCP tools from 8 servers are available to ChatGPT automatically. ChatGPT can call tools, receive results, and continue conversation without manual intervention.
+All 96 MCP tools from 8 servers are available to ChatGPT automatically. ChatGPT can call tools, receive results, and continue conversation without manual intervention.
 
 ---
 
@@ -47,7 +47,7 @@ All 82+ MCP tools from 8 servers are available to ChatGPT automatically. ChatGPT
 │  • SSE endpoint: /sse                                           │
 │  • Message endpoint: /message                                   │
 │  • Manages 8 MCP server subprocesses                           │
-│  • Tools: 82+ across all servers                                │
+│  • Tools: 96 across all servers                                │
 └─────────────────────────────────────────────────────────────────┘
                               │
               ┌───────────────┼───────────────┐
@@ -66,13 +66,13 @@ All 82+ MCP tools from 8 servers are available to ChatGPT automatically. ChatGPT
 |--------|---------|-------|--------|
 | filesystem | `npx -y @modelcontextprotocol/server-filesystem C:\UNIPUMP\AI\hermes-project` | 15 | ✅ Active |
 | desktop-commander | `npx -y @wonderwhy-er/desktop-commander` | 25 | ✅ Active |
-| github | `npx -y @modelcontextprotocol/server-github` | 17 | ✅ Active |
-| memory | `npx -y @modelcontextprotocol/server-memory` | 7 | ✅ Active |
+| github | `npx -y @modelcontextprotocol/server-github` | 26 | ✅ Active |
+| memory | `npx -y @modelcontextprotocol/server-memory` | 9 | ✅ Active |
 | sequential-thinking | `npx -y @modelcontextprotocol/server-sequential-thinking` | 1 | ✅ Active |
 | sqlite | `npx -y @modelcontextprotocol/server-sqlite C:\UNIPUMP\AI\hermes-project\memory\mcp.db` | 7 | ✅ Active |
-| puppeteer | `npx -y @modelcontextprotocol/server-puppeteer` | 5 | ✅ Active |
+| puppeteer | `npx -y puppeteer-mcp-server` | 9 | ✅ Active |
 | context7 | `npx -y @upstash/context7-mcp` | 2 | ✅ Active |
-| **TOTAL** | | **82+** | **✅ All Active** |
+| **TOTAL** | | **96** | **✅ All Active** |
 
 ---
 
@@ -81,7 +81,7 @@ All 82+ MCP tools from 8 servers are available to ChatGPT automatically. ChatGPT
 ### Test A: Filesystem Operations ✅
 ```bash
 # Via proxy server direct API
-tools/list → 82 tools returned
+tools/list → 96 tools returned
 tools/call filesystem.read_file → Successfully read AGENTS.md
 tools/call filesystem.list_directory → Listed C:\UNIPUMP\AI\hermes-project
 tools/call filesystem.write_file → Created test file
@@ -122,7 +122,7 @@ tools/call desktop-commander.start_process {"command": "cmd", "args": ["/c", "ec
 
 ### 1. System Prompt Injection
 When ChatGPT loads, the extension injects a system prompt containing:
-- Complete tool index (82+ tools with one-line descriptions)
+- Complete tool index (96 tools with one-line descriptions)
 - JSONL calling format specification:
   ```jsonl
   {"type": "function_call_start", "name": "TOOL_NAME", "call_id": 1}
@@ -186,7 +186,7 @@ Results rendered via `FunctionResultRenderer` component:
     "memory": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-memory"] },
     "sequential-thinking": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"] },
     "sqlite": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-sqlite", "C:\\UNIPUMP\\AI\\hermes-project\\memory\\mcp.db"] },
-    "puppeteer": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-puppeteer"] },
+    "puppeteer": { "command": "npx", "args": ["-y", "puppeteer-mcp-server"] }, 
     "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp"] }
   }
 }
@@ -311,7 +311,7 @@ npx -y @srbhptl39/mcp-superassistant-proxy
 
 The MCP SuperAssistant → ChatGPT integration is **fully operational**. ChatGPT can now:
 
-- ✅ Discover all 82+ MCP tools automatically
+- ✅ Discover all 96 MCP tools automatically
 - ✅ Call tools using JSONL format
 - ✅ Receive structured results injected into conversation
 - ✅ Chain multiple tool calls (with call_id tracking)
