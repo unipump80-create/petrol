@@ -64,12 +64,12 @@ All 96 MCP tools from 8 servers are available to ChatGPT automatically. ChatGPT 
 
 | Server | Command | Tools | Status |
 |--------|---------|-------|--------|
-| filesystem | `npx -y @modelcontextprotocol/server-filesystem C:\UNIPUMP\AI\hermes-project` | 15 | ✅ Active |
+| filesystem | `npx -y @modelcontextprotocol/server-filesystem C:\UNIPUMP\AI\hermes-project` | 16 | ✅ Active |
 | desktop-commander | `npx -y @wonderwhy-er/desktop-commander` | 25 | ✅ Active |
 | github | `npx -y @modelcontextprotocol/server-github` | 26 | ✅ Active |
 | memory | `npx -y @modelcontextprotocol/server-memory` | 9 | ✅ Active |
 | sequential-thinking | `npx -y @modelcontextprotocol/server-sequential-thinking` | 1 | ✅ Active |
-| sqlite | `npx -y @modelcontextprotocol/server-sqlite C:\UNIPUMP\AI\hermes-project\memory\mcp.db` | 7 | ✅ Active |
+| sqlite | `npx -y mcp-sqlite C:\UNIPUMP\AI\hermes-project\memory\mcp.db` | 8 | ✅ Active |
 | puppeteer | `npx -y puppeteer-mcp-server` | 9 | ✅ Active |
 | context7 | `npx -y @upstash/context7-mcp` | 2 | ✅ Active |
 | **TOTAL** | | **96** | **✅ All Active** |
@@ -185,7 +185,7 @@ Results rendered via `FunctionResultRenderer` component:
     "github": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"] },
     "memory": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-memory"] },
     "sequential-thinking": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"] },
-    "sqlite": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-sqlite", "C:\\UNIPUMP\\AI\\hermes-project\\memory\\mcp.db"] },
+    "sqlite": { "command": "npx", "args": ["-y", "mcp-sqlite", "C:\\UNIPUMP\\AI\\hermes-project\\memory\\mcp.db"] },
     "puppeteer": { "command": "npx", "args": ["-y", "puppeteer-mcp-server"] }, 
     "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp"] }
   }
