@@ -1,0 +1,62 @@
+{
+    "mcpServers": {
+        "filesystem": {
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-filesystem",
+                "C:\\UNIPUMP\\AI\\hermes-project"
+            ],
+            "command": "npx"
+        },
+        "desktop-commander": {
+            "args": [
+                "-y",
+                "@wonderwhy-er/desktop-commander"
+            ],
+            "command": "npx"
+        },
+        "github": {
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-github"
+            ],
+            "command": "npx"
+        },
+        "memory": {
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-memory"
+            ],
+            "command": "npx"
+        },
+        "sequential-thinking": {
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-sequential-thinking"
+            ],
+            "command": "npx"
+        },
+        "sqlite": {
+            "args": [
+                "-y",
+                "mcp-sqlite",
+                "C:\\UNIPUMP\\AI\\hermes-project\\memory\\mcp.db"
+            ],
+            "command": "npx"
+        },
+        "puppeteer": {
+            "args": [
+                "-y",
+                "puppeteer-mcp-server"
+            ],
+            "command": "npx"
+        },
+        "context7": {
+            "args": [
+                "-y",
+                "@upstash/context7-mcp"
+            ],
+            "command": "npx"
+        }
+    }
+}
