@@ -9,9 +9,9 @@
 
 ## Executive Summary
 
-✅ **INTEGRATION SUCCESSFUL** — MCP SuperAssistant Chrome extension is fully connected to ChatGPT with bidirectional MCP tool calling via local proxy server.
+✅ **LOCAL INTEGRATION REPORTED AS SUCCESSFUL** — The source report records successful MCP SuperAssistant ↔ local proxy tests. This repository review did not independently verify the live Windows process or Chrome extension session.
 
-All 96 MCP tools from 8 servers are available to ChatGPT automatically. ChatGPT can call tools, receive results, and continue conversation without manual intervention.
+The source report records 96 tools across 8 configured MCP servers. The live availability of each server must be rechecked on the Windows host before relying on this count.
 
 ---
 
@@ -91,21 +91,21 @@ tools/call filesystem.delete_file → Deleted test file
 
 ### Test B: Terminal Operations (desktop-commander) ✅
 ```bash
-tools/call desktop-commander.start_process {"command": "cmd", "args": ["/c", "ver"]} 
+tools/call desktop-commander.start_process {"command": "cmd /c ver", "timeout_ms": 5000} 
 → Microsoft Windows [Version 10.0.22621]
 
-tools/call desktop-commander.start_process {"command": "powershell", "args": ["-Command", "$PSVersionTable.PSVersion"]}
+tools/call desktop-commander.start_process {"command": "powershell -NoProfile -Command \"$PSVersionTable.PSVersion\"", "timeout_ms": 5000}
 → Major  Minor  Build  Revision
 → 5      1      22621  1000
 
-tools/call desktop-commander.start_process {"command": "cmd", "args": ["/c", "echo hello"]}
+tools/call desktop-commander.start_process {"command": "cmd /c echo hello", "timeout_ms": 5000}
 → hello
 ```
 
 ### Test C: Proxy Server Protocol ✅
 - SSE connection establishes with unique sessionId per connection
 - POST to `/message?sessionId=` works with JSON-RPC 2.0
-- Tools list returns all 82+ tools with full schemas
+- Tools list returns 96 tools with full schemas
 - Tool execution returns structured results
 
 ### Test D: Extension Configuration ✅
