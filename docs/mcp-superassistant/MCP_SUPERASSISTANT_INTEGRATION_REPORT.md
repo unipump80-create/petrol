@@ -60,25 +60,25 @@ The source report records 96 tools across 8 configured MCP servers. The live ava
 
 ---
 
-## Configured MCP Servers (8 Total)
+## Configured MCP Servers (8 Total — Historical Configuration)
 
 | Server | Command | Tools | Status |
 |--------|---------|-------|--------|
 | filesystem | `npx -y @modelcontextprotocol/server-filesystem C:\UNIPUMP\AI\hermes-project` | 16 | ✅ Active |
-| desktop-commander | `npx -y @wonderwhy-er/desktop-commander` | 25 | ✅ Active |
-| github | `npx -y @modelcontextprotocol/server-github` | 26 | ✅ Active |
-| memory | `npx -y @modelcontextprotocol/server-memory` | 9 | ✅ Active |
-| sequential-thinking | `npx -y @modelcontextprotocol/server-sequential-thinking` | 1 | ✅ Active |
+| desktop-commander | `npx -y @wonderwhy-er/desktop-commander` | 25 | Reported active in local log |
+| github | `npx -y @modelcontextprotocol/server-github` | 26 | Reported active in local log |
+| memory | `npx -y @modelcontextprotocol/server-memory` | 9 | Reported active in local log |
+| sequential-thinking | `npx -y @modelcontextprotocol/server-sequential-thinking` | 1 | Reported active in local log |
 | sqlite | `npx -y mcp-sqlite C:\UNIPUMP\AI\hermes-project\memory\mcp.db` | 8 | ✅ Active |
-| puppeteer | `npx -y puppeteer-mcp-server` | 9 | ✅ Active |
-| context7 | `npx -y @upstash/context7-mcp` | 2 | ✅ Active |
-| **TOTAL** | | **96** | **✅ All Active** |
+| puppeteer | `npx -y puppeteer-mcp-server` | 9 | Reported active in local log; restart issue noted |
+| context7 | `npx -y @upstash/context7-mcp` | 2 | Reported active in local log |
+| **TOTAL** | | **96** | **Historical tool-list count; current status unverified** |
 
 ---
 
-## Verification Tests Completed
+## Historical Verification Tests (As Recorded in the Source Log)
 
-### Test A: Filesystem Operations ✅
+### Test A: Filesystem Operations — reported successful in source log
 ```bash
 # Via proxy server direct API
 tools/list → 96 tools returned
@@ -89,7 +89,7 @@ tools/call filesystem.read_text_file → Read test file
 tools/call filesystem.delete_file → Deleted test file
 ```
 
-### Test B: Terminal Operations (desktop-commander) ✅
+### Test B: Terminal Operations (desktop-commander) — reported successful in source log
 ```bash
 tools/call desktop-commander.start_process {"command": "cmd /c ver", "timeout_ms": 5000} 
 → Microsoft Windows [Version 10.0.22621]
@@ -102,13 +102,13 @@ tools/call desktop-commander.start_process {"command": "cmd /c echo hello", "tim
 → hello
 ```
 
-### Test C: Proxy Server Protocol ✅
+### Test C: Proxy Server Protocol — reported successful in source log
 - SSE connection establishes with unique sessionId per connection
 - POST to `/message?sessionId=` works with JSON-RPC 2.0
 - Tools list returns 96 tools with full schemas
 - Tool execution returns structured results
 
-### Test D: Extension Configuration ✅
+### Test D: Extension Configuration — configuration values recorded in source log
 - Extension ID: `kngiafgkdnlkgmefdafaibkibegkcaef`
 - Version: 0.7.3
 - Content script matches: `*://*.chatgpt.com/*`, `*://*.chat.openai.com/*`
@@ -204,11 +204,11 @@ Results rendered via `FunctionResultRenderer` component:
 
 | Issue | Impact | Workaround |
 |-------|--------|------------|
-| IPv6 only (`[::1]:3006`) | None - `localhost` resolves to IPv6 | Use `localhost` in config |
-| SSE sessionId changes per connection | Must keep SSE open during POST | Verified working with persistent connection |
+| IPv6 only (`[::1]:3006`) | Historical Windows observation; current binding not checked | Verify listener on the Windows host |
+| SSE sessionId changes per connection | Must keep SSE open during POST | Historical test log reports success; recheck live |
 | desktop-commander `start_process` params | Uses `command` string + `args` array, `timeout_ms` not `timeout` | Documented in test scripts |
 | Puppeteer/SQLite connection closed | Background script shows CONNECTION_CLOSED | Tools still listed; may need restart |
-| No native ChatGPT tool calling API | Uses DOM scraping + prompt injection | Working reliably in v0.7.3 |
+| No native ChatGPT tool calling API | Uses DOM scraping + prompt injection | Behaviour may change; verify against current extension version |
 
 ---
 
@@ -309,17 +309,10 @@ npx -y @srbhptl39/mcp-superassistant-proxy
 
 ## Conclusion
 
-The MCP SuperAssistant → ChatGPT integration is **fully operational**. ChatGPT can now:
+The source log records a successful integration test on the Windows host on 2026-12-01, including a reported tool count of 96 across eight configured servers. This repository review verified the documentation and GitHub CI only; it did **not** establish that the proxy is currently running, that the Chrome extension is connected, or that local filesystem/terminal tools are reachable from this ChatGPT session.
 
-- ✅ Discover all 96 MCP tools automatically
-- ✅ Call tools using JSONL format
-- ✅ Receive structured results injected into conversation
-- ✅ Chain multiple tool calls (with call_id tracking)
-- ✅ Use discovery tools (`get_tool_schema`, `tool_lookup`)
-- ✅ Access filesystem, terminal, GitHub, memory, SQLite, Puppeteer, Context7
-
-**No manual copy-paste required.** The integration is seamless and bidirectional.
+Before treating the integration as operational, repeat the live checks on the Windows host: confirm the proxy listener on port 3006, establish the SSE session, retrieve `tools/list`, and execute read-only filesystem and terminal checks. Confirm each server independently; a tool appearing in `tools/list` does not prove its subprocess is healthy.
 
 ---
 
-*Report generated by autonomous integration verification*
+*Report distinguishes historical host test results from current repository/CI verification.*
