@@ -31,9 +31,9 @@
 
 ---
 
-## Verification Results
+## Historical Verification Results (As Recorded in the Windows Host Log)
 
-### 1. Proxy Server Status ✅
+### 1. Proxy Server Status — reported in historical log
 ```
 [mcp-superassistant-proxy] Config-to-SSE gateway ready
 [mcp-superassistant-proxy] Server filesystem has 16 tools
@@ -47,20 +47,20 @@
 ```
 **Total: 96 tools across 8 servers**
 
-### 2. SSE Handshake ✅
+### 2. SSE Handshake — reported in historical log
 ```bash
 curl -s -N -H "Accept: text/event-stream" http://localhost:3006/sse
 # → event: endpoint
 # → data: /message?sessionId=xxx
 ```
 
-### 3. Tools List Retrieval ✅
+### 3. Tools List Retrieval — reported in historical log
 ```bash
 # Via persistent SSE connection
 tools/list → 96 tools returned successfully
 ```
 
-### 4. Tool Call Execution ✅
+### 4. Tool Call Execution — reported in historical log
 
 | Tool | Call | Result |
 |------|------|--------|
@@ -71,13 +71,13 @@ tools/list → 96 tools returned successfully
 
 ## Chrome Extension Configuration
 
-### Current Settings (Extension Options Page)
-- **Server URL**: `http://localhost:3006/sse` ✅
-- **Transport**: SSE ✅
-- **Timeout**: 5000ms ✅
-- **Retry**: 3 attempts, 2000ms delay ✅
+### Settings Recorded in the Local Test Log (Not Rechecked Live)
+- **Server URL**: `http://localhost:3006/sse` (recorded value)
+- **Transport**: SSE (recorded value)
+- **Timeout**: 5000ms (recorded value)
+- **Retry**: 3 attempts, 2000ms delay (recorded value)
 
-### Content Script Default Config (Verified in `index.iife.js`)
+### Content Script Default Config (As Reported in the Source Log; Not Revalidated Here)
 ```javascript
 serverConfig: {
   uri: "http://localhost:3006/sse",
@@ -88,9 +88,9 @@ serverConfig: {
 }
 ```
 
-### Host Permissions (manifest.json)
-- `*://*.chatgpt.com/*` ✅
-- `*://*.chat.openai.com/*` ✅
+### Host Permissions (Reported from `manifest.json`; Not Revalidated Here)
+- `*://*.chatgpt.com/*`
+- `*://*.chat.openai.com/*`
 
 ---
 
@@ -179,11 +179,11 @@ Paste this **exact JSONL block** into ChatGPT message and send:
 
 | Component | Status | Evidence |
 |-----------|--------|----------|
-| Proxy Process | ✅ Running | PID active, port 3006 LISTENING |
-| SSE Endpoint | ✅ Working | `curl /sse` returns sessionId |
-| Tools List | ✅ 96 tools | `tools/list` via SSE returns all |
-| Tool Calls | ✅ Working | 2 test calls successful |
-| Extension Config | ✅ Correct | Matches proxy URL/transport |
+| Proxy Process | Reported running in historical log | PID/port must be checked again on Windows |
+| SSE Endpoint | Reported working in historical log | Re-run `curl /sse` or equivalent check |
+| Tools List | Historical count: 96 | Retrieve a fresh `tools/list`; count alone does not prove server health |
+| Tool Calls | Reported successful in historical log | Repeat read-only filesystem and terminal calls |
+| Extension Config | Recorded values match proxy URL/transport | Recheck extension options in Chrome |
 | JSONL Format | ✅ Documented | Extension parses this format |
 
-**Recorded test conclusion**: the local log reported CONNECTED. Re-run the checks on the Windows host before treating the proxy or browser extension as currently operational.
+**Recorded test conclusion**: the local log reported CONNECTED on 2026-12-01. This is historical evidence only. The current proxy process, SSE connection, tool subprocesses, and Chrome extension session have not been independently verified by this GitHub review. Repeat the checks above on the Windows host before relying on the integration.
